@@ -358,6 +358,7 @@ def load_mcap(nse):
                 if parsed:
                     log(f"  Market caps: {len(parsed['by_symbol'])} companies from {url}")
                     parsed.update({"checked": today, "as_of": d.isoformat(), "source": url})
+                    DATA.mkdir(exist_ok=True)
                     MCAP_FILE.write_text(json.dumps(parsed, separators=(",", ":")), encoding="utf-8")
                     return parsed
             except Exception as exc:
