@@ -1,3 +1,2 @@
-requests>=2.31
-feedparser>=6.0
+curl_cffi>=0.7
 PyYAML>=6.0
