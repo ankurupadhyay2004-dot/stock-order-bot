@@ -1,92 +1,35 @@
 # ─────────────────────────────────────────────────────────────
-#  Startup Idea Bot — settings
-#  Edit this file to change what the bot looks for.
+#  Stock Order Bot — settings
+#  Change these numbers any time. The bot reads this file on every run.
 # ─────────────────────────────────────────────────────────────
 
-bot_name: "Startup Idea Bot"
-timezone_offset_hours: 5.5          # IST, used for dates in reports
-report_language: "simple English (Hindi / Hinglish words are fine where they help)"
+# A company counts as "small" if its market cap is at or below this (₹ crore).
+small_cap_max_cr: 5000
 
-# What kind of ideas you want. The AI reads this every time.
-focus: |
-  Find startup / app ideas that:
-  - serve people in Tier 2 and Tier 3 cities and villages of India (Bharat),
-    OR ride a strong trend that is happening right now
-  - can be built by ONE founder and run at almost zero cost
-    (offline-first, no paid APIs, free tiers of services)
-  - can earn mainly from ads (people open it daily / many times),
-    with an optional cheap paid tier later
-  - are easy for first-time smartphone users (Hindi or regional language,
-    works on cheap phones and slow internet)
+# An order counts as "big" if it is at least this % of market cap ...
+min_order_pct_of_mcap: 25
 
-# Open-source AI model run with Ollama.
-# Override without editing this file:
-#   IDEABOT_MODEL=qwen2.5:3b      IDEABOT_OLLAMA_URL=http://localhost:11434
-llm:
-  model: "qwen2.5:7b"
-  url: "http://localhost:11434"
-  num_ctx: 8192
-  temperature_analysis: 0.3
-  temperature_ideas: 0.9
-  timeout_seconds: 1800
+# Which NSE boards to watch: equities = main board, sme = NSE Emerge (SME)
+nse_boards: [equities, sme]
 
-collection:
-  max_signals_per_source: 25        # per feed, per collection run
-  max_signals_for_brainstorm: 200   # how many signals the AI reads each week
-  lookback_days: 7                  # weekly idea uses the last 7 days of signals
-  keep_days: 30                     # older signal files are deleted
+# Approximate rate used only when an order is in US dollars.
+# ASSUMPTION: a fixed rate, not live. Update it now and then.
+usd_inr: 88
 
-sources:
-  # Plain RSS feeds (free, no keys needed)
-  rss:
-    - name: "Google Trends India (daily searches)"
-      url: "https://trends.google.com/trending/rss?geo=IN"
-    - name: "Inc42"
-      url: "https://inc42.com/feed/"
-    - name: "YourStory"
-      url: "https://yourstory.com/feed"
-    - name: "Entrackr"
-      url: "https://entrackr.com/feed/"
-    - name: "Product Hunt"
-      url: "https://www.producthunt.com/feed"
-    - name: "TechCrunch Startups"
-      url: "https://techcrunch.com/category/startups/feed/"
+# Evening summary of every order filing seen today (IST, 24h clock).
+digest_hour_ist: 21
 
-  # Google News searches (last 7 days). lang: en or hi
-  google_news:
-    - { query: "tier 2 tier 3 India app", lang: "en" }
-    - { query: "Bharat startup users", lang: "en" }
-    - { query: "rural India smartphone", lang: "en" }
-    - { query: "India app downloads trend", lang: "en" }
-    - { query: "small town India business problem", lang: "en" }
-    - { query: "ग्रामीण भारत ऐप", lang: "hi" }
-    - { query: "गांव मोबाइल इंटरनेट", lang: "hi" }
-
-  # Reddit communities (top posts of the week, via RSS)
-  reddit:
-    - "india"
-    - "IndianStartups"
-    - "developersIndia"
-    - "SideProject"
-    - "startups"
-    - "AppIdeas"
-    - "Entrepreneur"
-
-  # Hacker News front page + Show HN (free Algolia API)
-  hackernews: true
-
-ideas:
-  candidates_per_run: 6             # ideas brainstormed each week
-  avoid_last_n_ideas: 30            # don't repeat recent ideas
-  runner_ups_in_report: 3
-
-# How ideas are judged. The AI gives 1-5 per item; the weights decide
-# what matters most. Set a weight to 0 to ignore an item.
-scoring:
-  bharat_fit: 2
-  zero_running_cost: 2
-  ad_revenue_potential: 1.5
-  daily_habit: 1.5
-  ease_of_mvp: 1
-  trend_strength: 1
-  differentiation: 1.5
+# Words that mean the filing is NOT a business order (tax, court, etc.)
+exclude_words:
+  - gst
+  - tax
+  - court
+  - tribunal
+  - nclt
+  - penalty
+  - demand notice
+  - assessment
+  - arbitration award
+  - show cause
+  - income tax
+  - customs
