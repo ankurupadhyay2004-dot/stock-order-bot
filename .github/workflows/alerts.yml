@@ -1,14 +1,15 @@
 name: Stock order alerts
 
 # All times below are UTC. India (IST) = UTC + 5:30.
-# GitHub may start scheduled runs a few minutes late, especially at busy times.
+# GitHub delays or skips scheduled runs at busy minutes (:00, :15, :30, :45),
+# so every run here starts on a "quiet" minute instead.
 on:
   schedule:
-    - cron: "30-55/5 3 * * 1-5"      # 09:00–09:25 IST, every 5 min (Mon–Fri)
-    - cron: "*/5 4-9 * * 1-5"        # 09:30–15:25 IST, every 5 min (market hours)
-    - cron: "*/15 10-17 * * 1-5"     # 15:30–23:15 IST, every 15 min (after market)
-    - cron: "*/30 18-23,0-2 * * 1-5" # 23:30–08:30 IST, every 30 min (night)
-    - cron: "*/30 * * * 0,6"         # weekends, every 30 min
+    - cron: "38-58/5 3 * * 1-5"       # 09:08–09:28 IST, every 5 min (Mon–Fri)
+    - cron: "3-58/5 4-9 * * 1-5"      # 09:33–15:28 IST, every 5 min (market hours)
+    - cron: "7,22,37,52 10-17 * * 1-5" # 15:37–23:22 IST, every 15 min (after market)
+    - cron: "11,41 18-23,0-2 * * 1-5" # 23:41–08:11 IST, every 30 min (night)
+    - cron: "11,41 * * * 0,6"         # weekends, every 30 min
   workflow_dispatch:
     inputs:
       test:
