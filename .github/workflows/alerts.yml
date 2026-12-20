@@ -1,0 +1,61 @@
+name: Stock order alerts
+
+# All times below are UTC. India (IST) = UTC + 5:30.
+# GitHub may start scheduled runs a few minutes late, especially at busy times.
+on:
+  schedule:
+    - cron: "30-55/5 3 * * 1-5"      # 09:00–09:25 IST, every 5 min (Mon–Fri)
+    - cron: "*/5 4-9 * * 1-5"        # 09:30–15:25 IST, every 5 min (market hours)
+    - cron: "*/15 10-17 * * 1-5"     # 15:30–23:15 IST, every 15 min (after market)
+    - cron: "*/30 18-23,0-2 * * 1-5" # 23:30–08:30 IST, every 30 min (night)
+    - cron: "*/30 * * * 0,6"         # weekends, every 30 min
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test message + summary of the last 2 days"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-order-bot
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Check NSE filings and send alerts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ inputs.test }}" = "true" ]; then python bot.py --test; else python bot.py; fi
+
+      - name: Save data to the repo
+        if: always()
+        run: |
+          git config user.name "stock-order-bot"
+          git config user.email "stock-order-bot@users.noreply.github.com"
+          mkdir -p data
+          git add data
+          if git diff --cached --quiet; then echo "Nothing new to save"; exit 0; fi
+          git commit -m "bot: data $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 5
+          done
+          exit 1
