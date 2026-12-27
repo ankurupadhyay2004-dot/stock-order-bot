@@ -1,6 +1,6 @@
 {
  "digest_sent": "2026-12-26",
- "fail_count": 0,
+ "fail_count": 1,
  "fail_warned": false,
  "seen": {
   "NSE-106894851": "2026-12-23T16:18:33.371486+05:30",
